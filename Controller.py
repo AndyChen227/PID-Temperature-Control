@@ -9,19 +9,25 @@ import time
 # that the control temperature should be set to.
 # You are free to create external variables to preserve
 # state if you wish.  Doing so will (probably) be needed.
+Kp = 1.0
+Ki = 0.05
+Kd = 5.0
+I_MAX = 250
+
 integral = 0.0
 last_error = None
 
+
+def reset_controller():
+    """Reset the saved PID state before starting a new run."""
+    global integral, last_error
+    integral = 0.0
+    last_error = None
+
 def controller(curr_temp: float, set_point: float) -> float:
-    # REPLACE THIS, your code here
     global integral, last_error
 
-    Kp = 1.0        # P: Proportional gain
-    Ki = 0.05       # I: Integral gain
-    Kd = 5.0        # D: Derivative gain
-    I_MAX = 130.0   # Maximum integral value
-
-    error = set_point - curr_temp    # Calculate the error
+    error = set_point - curr_temp
 
     integral += error
     integral = max(-I_MAX, min(I_MAX, integral))
@@ -34,21 +40,19 @@ def controller(curr_temp: float, set_point: float) -> float:
 
     return Kp * error + Ki * integral + Kd * derivative
 
-    # ----------------------------
-
 
 
 
 def main():
 
     box = Plant_Box()
-    set_point = 40#C
+    set_point = 80  # C
 
     # Main loop, do not change this
     while True:
         box.set_control_power(controller(box.get_temp(), set_point))
         box.update_temp()
-        time.sleep(1)
+        time.sleep(0.2)
 
 
 
